@@ -22,12 +22,12 @@ async function sendRegistration(entry, statusEl) {
       return false;
     }
 
-    if (statusEl) statusEl.textContent = 'Saved! Your registration was written to the local file.';
+    if (statusEl) statusEl.textContent = 'Your registration has been sent. We will contact you soon.';
     return true;
   } catch (err) {
     if (statusEl) {
       statusEl.textContent =
-        'Could not reach the local server. Make sure the app is running, or contact us directly.';
+        'Could not reach the server. Make sure the app is running, or contact us directly.';
     }
     return false;
   }
