@@ -1,13 +1,24 @@
 const express = require('express');
 const path = require('path');
 const mongoose = require('mongoose');
+const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
+// Limit payload size to slightly mitigate DoS
+app.use(express.json({ limit: '10kb' }));
 app.use(express.static(path.join(__dirname)));
+
+// API Rate limiting
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // Limit each IP to 10 requests per window
+  message: { error: 'Too many requests from this IP, please try again after 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 // MongoDB Connection
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/kudo_registration';
@@ -28,13 +39,22 @@ const registrationSchema = new mongoose.Schema({
 
 const Registration = mongoose.model('Registration', registrationSchema);
 
-app.post('/api/register', async (req, res) => {
+// Apply rate limiter specifically to the registration route
+app.post('/api/register', apiLimiter, async (req, res) => {
   try {
     const { ts, name, email, phone, program, message } = req.body || {};
 
     if (!name || !email || !phone || !program) {
       return res.status(400).json({ error: 'Missing required fields.' });
     }
+
+    // Basic HTML sanitizer for XSS prevention
+    const escapeHTML = str => {
+      if (!str) return '';
+      return String(str).replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    };
 
     const iso = ts || new Date().toISOString();
     const dt = new Date(iso);
@@ -43,11 +63,11 @@ app.post('/api/register', async (req, res) => {
     const newDoc = new Registration({
       timestampISO: iso,
       timestampLocal: localTime,
-      name,
-      email,
-      phone,
-      program,
-      message
+      name: escapeHTML(name),
+      email: escapeHTML(email),
+      phone: escapeHTML(phone),
+      program: escapeHTML(program),
+      message: escapeHTML(message)
     });
 
     await newDoc.save();
