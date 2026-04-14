@@ -1073,6 +1073,10 @@ footer {
   align-items: stretch;
 }
 
+.leadership-card + .leadership-card {
+  margin-top: 30px;
+}
+
 .leadership-photo-wrapper {
   flex-shrink: 0;
   width: 260px;
