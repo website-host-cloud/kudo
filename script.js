@@ -7,32 +7,6 @@ function $all(sel, root = document) {
   return Array.from(root.querySelectorAll(sel));
 }
 
-async function sendRegistration(entry, statusEl) {
-  try {
-    const res = await fetch('/api/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(entry)
-    });
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      const msg = data && data.error ? data.error : 'Server error while saving registration.';
-      if (statusEl) statusEl.textContent = msg;
-      return false;
-    }
-
-    if (statusEl) statusEl.textContent = 'Your registration has been sent. We will contact you soon.';
-    return true;
-  } catch (err) {
-    if (statusEl) {
-      statusEl.textContent =
-        'Could not reach the server. Make sure the app is running, or contact us directly.';
-    }
-    return false;
-  }
-}
-
 function setAriaCurrent(activeId) {
   $all('.nav-links a').forEach((a) => {
     const isActive = a.getAttribute('href') === `#${activeId}`;
@@ -162,38 +136,27 @@ function initRegisterForm() {
     const name = String(data.get('name') || '').trim();
     const selectedProgram = String(data.get('program') || '').trim();
 
-    const entry = {
-      ts: new Date().toISOString(),
-      name,
-      email: data.get('email') || '',
-      phone: data.get('phone') || '',
-      program: selectedProgram,
-      message: data.get('message') || ''
-    };
-
-    sendRegistration(entry, status).then((ok) => {
-      if (ok) {
-        const waPhone = '919894167432';
-        const msg = encodeURIComponent(
-          `Hello! I'm ${name || 'a new student'} and I want to register for ${selectedProgram || 'Kudo training'}.`
-        );
-        const waUrl = `https://wa.me/${waPhone}?text=${msg}`;
-        status.innerHTML = `
-          Registration sent Successfully!<br>
-          <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
-            style="display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:10px 20px;
-                   background:#25d366;color:#fff;border-radius:10px;text-decoration:none;
-                   font-weight:600;font-size:0.95rem;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2a10 10 0 0 0-8.66 14.99L2 22l5.2-1.33A10 10 0 1 0 12 2Z"
-                stroke="white" stroke-width="1.6"/>
-              <path d="M9.1 8.7c.2-.5.4-.5.6-.5h.5c.2 0 .4 0 .6.4.2.5.7 1.6.8 1.7.1.2.1.4 0 .6-.1.1-.2.3-.3.4-.1.1-.2.2-.1.4.1.2.5.9 1.2 1.5.8.7 1.5.9 1.7 1 .2.1.4 0 .5-.1.2-.2.7-.8.8-1 .1-.2.3-.2.5-.1.2.1 1.3.6 1.5.7.2.1.4.2.4.4 0 .2 0 .9-.4 1.4-.4.5-1.2 1-2.1.8-.9-.2-2.1-.7-3.3-1.7-1.2-1-2-2.3-2.3-3.2-.3-.9.1-1.7.5-2.2Z"
-                fill="white"/>
-            </svg>
-            Chat on WhatsApp
-          </a>`;
-      }
-    });
+    // Directly generate the WhatsApp URL instead of contacting a server
+    const waPhone = '919894167432';
+    const msg = encodeURIComponent(
+      `Hello! I'm ${name || 'a new student'} and I want to register for ${selectedProgram || 'Kudo training'}.`
+    );
+    const waUrl = `https://wa.me/${waPhone}?text=${msg}`;
+    
+    status.innerHTML = `
+      Form verified! Click below to send your details to us directly:<br>
+      <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+        style="display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:10px 20px;
+               background:#25d366;color:#fff;border-radius:10px;text-decoration:none;
+               font-weight:600;font-size:0.95rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2a10 10 0 0 0-8.66 14.99L2 22l5.2-1.33A10 10 0 1 0 12 2Z"
+            stroke="white" stroke-width="1.6"/>
+          <path d="M9.1 8.7c.2-.5.4-.5.6-.5h.5c.2 0 .4 0 .6.4.2.5.7 1.6.8 1.7.1.2.1.4 0 .6-.1.1-.2.3-.3.4-.1.1-.2.2-.1.4.1.2.5.9 1.2 1.5.8.7 1.5.9 1.7 1 .2.1.4 0 .5-.1.2-.2.7-.8.8-1 .1-.2.3-.2.5-.1.2.1 1.3.6 1.5.7.2.1.4.2.4.4 0 .2 0 .9-.4 1.4-.4.5-1.2 1-2.1.8-.9-.2-2.1-.7-3.3-1.7-1.2-1-2-2.3-2.3-3.2-.3-.9.1-1.7.5-2.2Z"
+            fill="white"/>
+        </svg>
+        Send via WhatsApp
+      </a>`;
 
     form.reset();
   });
@@ -300,6 +263,7 @@ function initReveal() {
   reveals.forEach(el => io.observe(el));
 }
 
+// Initialize all features
 initNav();
 initActiveSection();
 initToTop();
